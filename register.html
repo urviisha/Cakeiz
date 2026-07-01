@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Signup</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, white, rgb(247, 189, 83));
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .form-container {
+            background: #ffffff;
+            padding: 35px;
+            width: 340px;
+            border: 2px solid black;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+
+        h2 {
+            color: #f08632;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 2px solid black;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #f08632;
+            border: 2px solid black;
+            color: white;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        a {
+            color: #f08632;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            float: left;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="form-container">
+        <h2>Create Account</h2>
+
+        <input type="text" id="name" placeholder="Full Name">
+        <input type="email" id="email" placeholder="Email">
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="signup()">Sign Up</button>
+
+        <p>Already have account? <a href="login.html">Login</a></p>
+    </div>
+
+    <!-- Firebase Script -->
+    <script type="module">
+
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEr8eCSWrt1vQKGrxfpQSRegmQ1YB3oOU",
+            authDomain: "cakeiz-734d5.firebaseapp.com",
+            databaseURL: "https://cakeiz-734d5-default-rtdb.firebaseio.com",
+            projectId: "cakeiz-734d5",
+            storageBucket: "cakeiz-734d5.appspot.com",
+            messagingSenderId: "1049313950098",
+            appId: "1:1049313950098:web:71ac4c4c6c8013f4c3a94b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        window.signup = async function () {
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            if (!name || !email || !password) {
+                alert("Please fill all fields");
+                return;
+            }
+
+            if (password.length < 6) {
+                alert("Password must be at least 6 characters");
+                return;
+            }
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // Save user to Firebase RTDB
+                await set(ref(db, "users/" + user.uid), {
+                    name: name,
+                    email: email,
+                    role: "user",
+                    createdAt: new Date().toISOString()
+                });
+
+                // Clear old localStorage cart (if any)
+                localStorage.removeItem('cart');
+                localStorage.removeItem('products');
+
+                alert("Registration successful!");
+
+                // Redirect to login
+                window.location.href = "login.html";
+
+            } catch (error) {
+                alert(error.message);
+            }
+        };
+
+    </script>
+
+</body>
+
+</html>

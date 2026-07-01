@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - Admin Panel</title>
+    <link rel="stylesheet" href="admin.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            padding: 0;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff4d6d, #ff758f);
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-user {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-admin {
+            background: #cce5ff;
+            color: #004085;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <h3>Admin Panel</h3>
+            <ul>
+                <li><a href="admin.html">Dashboard</a></li>
+                <li><a href="user.html" class="active">Users</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="orders.html">Orders</a></li>
+                <li><a href="../index.html">View Site</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+
+            <div class="top-bar">
+                <h2>Users Management</h2>
+                <div>
+                    <span id="userCount" style="color: #666;"></span>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="admin-container">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Joined Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="userTable">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 30px;">
+                                <span style="color: #999;">Loading users...</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module">
+
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+        import { getDatabase, ref, onValue, remove, update } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEr8eCSWrt1vQKGrxfpQSRegmQ1YB3oOU",
+            authDomain: "cakeiz-734d5.firebaseapp.com",
+            databaseURL: "https://cakeiz-734d5-default-rtdb.firebaseio.com",
+            projectId: "cakeiz-734d5",
+            storageBucket: "cakeiz-734d5.appspot.com",
+            messagingSenderId: "1049313950098",
+            appId: "1:1049313950098:web:71ac4c4c6c8013f4c3a94b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        const table = document.getElementById("userTable");
+        const userCount = document.getElementById("userCount");
+
+        // Check admin login
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = "login.html";
+            }
+        });
+
+        // REALTIME LOAD USERS FROM FIREBASE
+        onValue(ref(db, "users"), snapshot => {
+            table.innerHTML = "";
+
+            if (!snapshot.exists()) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 30px; color: #999;">
+                            No users found. Users will appear here after they register.
+                        </td>
+                    </tr>
+                `;
+                userCount.innerText = "0 users";
+                return;
+            }
+
+            let count = 0;
+            snapshot.forEach(child => {
+                count++;
+                const data = child.val();
+                const id = child.key;
+
+                // Get first letter for avatar
+                const initial = data.name ? data.name.charAt(0).toUpperCase() : 'U';
+                const joinDate = data.createdAt ? new Date(data.createdAt).toLocaleDateString() : 'N/A';
+                const role = data.role || 'user';
+
+                table.innerHTML += `
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="user-avatar">${initial}</div>
+                                <span>${data.name || "No Name"}</span>
+                            </div>
+                        </td>
+                        <td>${data.email || "N/A"}</td>
+                        <td>
+                            <span class="status-badge ${role === 'admin' ? 'status-admin' : 'status-user'}">
+                                ${role}
+                            </span>
+                        </td>
+                        <td>${joinDate}</td>
+                        <td>
+                            <a href="#" class="edit" onclick="editUser('${id}', '${data.name || ''}', '${data.email || ''}', '${role}')">Edit</a>
+                            <a href="#" class="delete" onclick="deleteUser('${id}')">Delete</a>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            userCount.innerText = count + " user" + (count !== 1 ? "s" : "");
+
+        }, (error) => {
+            console.error("Firebase Error:", error);
+            table.innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 30px; color: red;">
+                        Error loading users. Please check Firebase configuration.
+                    </td>
+                </tr>
+            `;
+        });
+
+        // Logout
+        window.logout = function() {
+            signOut(auth).then(() => {
+                window.location.href = "login.html";
+            });
+        };
+
+        // DELETE USER
+        window.deleteUser = function(id) {
+            if (confirm("Are you sure you want to delete this user? This action cannot be undone.")) {
+                remove(ref(db, "users/" + id)).then(() => {
+                    alert("User deleted successfully!");
+                }).catch((error) => {
+                    alert("Error deleting user: " + error.message);
+                });
+            }
+        };
+
+        // EDIT USER
+        window.editUser = function(id, currentName, currentEmail, currentRole) {
+            const newName = prompt("Enter new name:", currentName);
+            if (newName === null) return;
+
+            const newEmail = prompt("Enter new email:", currentEmail);
+            if (newEmail === null) return;
+
+            const newRole = prompt("Enter role (user/admin):", currentRole);
+            if (newRole === null) return;
+
+            if (newName && newEmail && newRole) {
+                update(ref(db, "users/" + id), {
+                    name: newName,
+                    email: newEmail,
+                    role: newRole.toLowerCase()
+                }).then(() => {
+                    alert("User updated successfully!");
+                }).catch((error) => {
+                    alert("Error updating user: " + error.message);
+                });
+            }
+        };
+
+    </script>
+
+</body>
+
+</html>

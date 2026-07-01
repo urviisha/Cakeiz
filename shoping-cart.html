@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zxx">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Shopping Cart - Cake Shop">
+    <meta name="keywords" content="Cake, Shopping Cart">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Shopping Cart - Cake Shop</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Css Styles -->
+    <link rel="stylesheet" href="css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="css/flaticon.css" type="text/css">
+    <link rel="stylesheet" href="css/barfiller.css" type="text/css">
+    <link rel="stylesheet" href="css/magnific-popup.css" type="text/css">
+    <link rel="stylesheet" href="css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="css/nice-select.css" type="text/css">
+    <link rel="stylesheet" href="css/owl.carousel.min.css" type="text/css">
+    <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="css/style.css" type="text/css">
+
+    <style>
+        .cart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .cart-table img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .cart-table th {
+            background: linear-gradient(135deg, #f08632, #d96f1a);
+            color: white;
+            padding: 18px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .cart-table td {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        .qty-btn {
+            padding: 8px 15px;
+            background: #f08632;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .qty-btn:hover {
+            background: #d96f1a;
+            transform: scale(1.1);
+        }
+
+        .remove-btn {
+            padding: 8px 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .remove-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .place-order-btn {
+            background: linear-gradient(135deg, #f08632, #d96f1a);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(240, 134, 50, 0.4);
+        }
+
+        .place-order-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(240, 134, 50, 0.5);
+        }
+
+        .login-required {
+            text-align: center;
+            padding: 80px 50px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .login-required h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .login-required p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .login-required a {
+            background: linear-gradient(135deg, #f08632, #d96f1a);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .login-required a:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(240, 134, 50, 0.4);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px;
+        }
+
+        .empty-cart img {
+            width: 150px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-cart h4 {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .empty-cart a {
+            color: #f08632;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .empty-cart a:hover {
+            text-decoration: underline;
+        }
+
+        .cart-summary {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .cart-summary h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .cart-summary .total {
+            font-size: 28px;
+            font-weight: 700;
+            color: #f08632;
+        }
+
+        .cart-item-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .continue-shopping {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #333;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .continue-shopping:hover {
+            background: #555;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <nav class="header__menu mobile-menu">
+                        <div class="header__logo">
+                            <a href="./index.html"><img src="img/logo.png" alt=""></a>
+                        </div>
+                        <ul>
+                            <li><a href="./index.html">Home</a></li>
+                            <li><a href="./about.html">About</a></li>
+                            <li><a href="./shop.html">Shop</a></li>
+                            <li><a href="#">Pages</a>
+                                <ul class="dropdown">
+                                    <li class="active"><a href="./shoping-cart.html">Shopping Cart</a></li>
+                                    <li><a href="./wisslist.html">Wishlist</a></li>
+                                </ul>
+                            </li>
+                            <li><a href="./contact.html">Contact</a></li>
+                            <li><a href="#">Account</a>
+                                <ul class="dropdown">
+                                    <li id="loginItem"><a href="./login.html">Login</a></li>
+                                    <li id="registerItem"><a href="./register.html">Register</a></li>
+                                    <li id="profileItem" style="display:none;">
+                                        <span id="username" style="display: block; padding: 10px; color: #666;"></span>
+                                        <a href="#" onclick="logout()">Logout</a>
+                                    </li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Header Section End -->
+
+    <!-- Breadcrumb Begin -->
+    <div class="breadcrumb-option">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-md-6 col-sm-6">
+                    <div class="breadcrumb__text">
+                        <h2>Shopping Cart</h2>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-md-6 col-sm-6">
+                    <div class="breadcrumb__links">
+                        <a href="./index.html">Home</a>
+                        <span>Shopping Cart</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Breadcrumb End -->
+
+    <!-- Shopping Cart Section Begin -->
+    <section class="shopping-cart spad">
+        <div class="container">
+            
+            <!-- Login Required Message (shown when not logged in) -->
+            <div id="loginRequired" class="login-required" style="display:none;">
+                <h3>Please Login to View Your Cart</h3>
+                <p>You need to be logged in to see and manage your shopping cart.</p>
+                <a href="login.html">Login Now</a>
+                <br><br>
+                <p style="font-size: 14px; color: #999;">Don't have an account? <a href="register.html" style="color: #f08632;">Register here</a></p>
+            </div>
+
+            <!-- Cart Content (shown when logged in) -->
+            <div id="cartContent" style="display:none;">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="cart-container">
+                            <div class="shopping__cart__table">
+                                <table class="cart-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Price</th>
+                                            <th>Quantity</th>
+                                            <th>Total</th>
+                                            <th>Remove</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cartTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="text-left mt-4">
+                            <a href="./shop.html" class="continue-shopping">Continue Shopping</a>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="cart-summary">
+                            <h3>Cart Summary</h3>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Subtotal:</span>
+                                <span>₹<span id="subtotal">0</span></span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Shipping:</span>
+                                <span>Free</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <strong>Total:</strong>
+                                <strong class="total">₹<span id="totalPrice">0</span></strong>
+                            </div>
+                            <button onclick="placeOrder()" class="place-order-btn w-100">Place Order</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Shopping Cart Section End -->
+
+    <!-- Footer Section Begin -->
+    <footer class="footer set-bg" data-setbg="img/footer-bg.jpg">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="footer__widget">
+                        <h6>WORKING HOURS</h6>
+                        <ul>
+                            <li>Monday - Friday: 08:00 am - 08:30 pm</li>
+                            <li>Saturday: 10:00 am - 16:30 pm</li>
+                            <li>Sunday: 10:00 am - 16:30 pm</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="footer__about">
+                        <div class="footer__logo">
+                            <a href="#"><img src="img/footer-logo.png" alt=""></a>
+                        </div>
+                        <p>Lorem ipsum dolor amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore dolore magna aliqua.</p>
+                        <div class="footer__social">
+                            <a href="#"><i class="fa fa-facebook"></i></a>
+                            <a href="#"><i class="fa fa-twitter"></i></a>
+                            <a href="#"><i class="fa fa-instagram"></i></a>
+                            <a href="#"><i class="fa fa-youtube-play"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="footer__newslatter">
+                        <h6>Subscribe</h6>
+                        <p>Get latest updates and offers.</p>
+                        <form action="#">
+                            <input type="text" placeholder="Email">
+                            <button type="submit"><i class="fa fa-send-o"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="copyright">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-7">
+                        <p class="copyright__text text-white">
+                            Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Search Begin -->
+    <div class="search-model">
+        <div class="h-100 d-flex align-items-center justify-content-center">
+            <div class="search-close-switch">+</div>
+            <form class="search-model-form">
+                <input type="text" id="search-input" placeholder="Search here.....">
+            </form>
+        </div>
+    </div>
+    <!-- Search End -->
+
+    <!-- Js Plugins -->
+    <script src="js/jquery-3.3.1.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/jquery.nice-select.min.js"></script>
+    <script src="js/jquery.barfiller.js"></script>
+    <script src="js/jquery.magnific-popup.min.js"></script>
+    <script src="js/jquery.slicknav.js"></script>
+    <script src="js/owl.carousel.min.js"></script>
+    <script src="js/jquery.nicescroll.min.js"></script>
+    <script src="js/main.js"></script>
+
+    <!-- Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+        import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEr8eCSWrt1vQKGrxfpQSRegmQ1YB3oOU",
+            authDomain: "cakeiz-734d5.firebaseapp.com",
+            databaseURL: "https://cakeiz-734d5-default-rtdb.firebaseio.com",
+            projectId: "cakeiz-734d5",
+            storageBucket: "cakeiz-734d5.appspot.com",
+            messagingSenderId: "1049313950098",
+            appId: "1:1049313950098:web:71ac4c4c6c8013f4c3a94b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        let cart = [];
+        let currentUser = null;
+
+        const loginRequired = document.getElementById("loginRequired");
+        const cartContent = document.getElementById("cartContent");
+        const table = document.getElementById("cartTable");
+        const totalBox = document.getElementById("totalPrice");
+        const subtotalBox = document.getElementById("subtotal");
+
+        // Check auth state
+        onAuthStateChanged(auth, (user) => {
+            const loginItem = document.getElementById("loginItem");
+            const registerItem = document.getElementById("registerItem");
+            const profileItem = document.getElementById("profileItem");
+            const username = document.getElementById("username");
+
+            if (user) {
+                currentUser = user;
+                loginItem.style.display = "none";
+                registerItem.style.display = "none";
+                profileItem.style.display = "block";
+                username.innerText = user.email;
+
+                loginRequired.style.display = "none";
+                cartContent.style.display = "block";
+
+                loadCart(user.uid);
+            } else {
+                currentUser = null;
+                loginItem.style.display = "block";
+                registerItem.style.display = "block";
+                profileItem.style.display = "none";
+
+                loginRequired.style.display = "block";
+                cartContent.style.display = "none";
+            }
+        });
+
+        window.logout = function() {
+            signOut(auth).then(() => {
+                window.location.reload();
+            });
+        };
+
+        // Load cart from Firebase
+        function loadCart(uid) {
+            get(ref(db, "carts/" + uid)).then((snapshot) => {
+                if (snapshot.exists()) {
+                    cart = snapshot.val() || [];
+                } else {
+                    cart = [];
+                }
+                renderCart();
+            }).catch((error) => {
+                console.error("Error loading cart:", error);
+                cart = [];
+                renderCart();
+            });
+        }
+
+        // Render cart
+        function renderCart() {
+            table.innerHTML = "";
+            let total = 0;
+
+            if (cart.length === 0) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-cart">
+                                <h4>Your cart is empty</h4>
+                                <p><a href="./shop.html">Continue Shopping</a></p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                totalBox.innerText = "0";
+                subtotalBox.innerText = "0";
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                let itemTotal = item.price * item.quantity;
+                total += itemTotal;
+
+                table.innerHTML += `
+                    <tr>
+                        <td>
+                            <img src="${item.image}" alt="${item.name}" style="margin-right: 15px;">
+                            <span class="cart-item-name">${item.name}</span>
+                        </td>
+                        <td>₹${item.price}</td>
+                        <td>
+                            <button class="qty-btn" onclick="decrease(${index})">-</button>
+                            <span style="padding: 0 15px; font-weight: 600;">${item.quantity}</span>
+                            <button class="qty-btn" onclick="increase(${index})">+</button>
+                        </td>
+                        <td style="font-weight: 600;">₹${itemTotal.toFixed(2)}</td>
+                        <td>
+                            <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            totalBox.innerText = total.toFixed(2);
+            subtotalBox.innerText = total.toFixed(2);
+        }
+
+        // Update cart in Firebase
+        function updateCart() {
+            if (currentUser) {
+                set(ref(db, "carts/" + currentUser.uid), cart);
+            }
+        }
+
+        // Increase quantity
+        window.increase = function(index) {
+            cart[index].quantity++;
+            renderCart();
+            updateCart();
+        };
+
+        // Decrease quantity
+        window.decrease = function(index) {
+            if (cart[index].quantity > 1) {
+                cart[index].quantity--;
+            } else {
+                if (confirm("Remove this item from cart?")) {
+                    cart.splice(index, 1);
+                }
+            }
+            renderCart();
+            updateCart();
+        };
+
+        // Remove item
+        window.removeItem = function(index) {
+            if (confirm("Remove this item from cart?")) {
+                cart.splice(index, 1);
+                renderCart();
+                updateCart();
+            }
+        };
+
+        // Place order
+        window.placeOrder = function() {
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+
+            if (!currentUser) {
+                alert("Please login first!");
+                window.location.href = "login.html";
+                return;
+            }
+
+            const orderId = Date.now();
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            set(ref(db, "orders/" + orderId), {
+                userId: currentUser.uid,
+                userEmail: currentUser.email,
+                items: cart,
+                total: total,
+                status: "pending",
+                createdAt: new Date().toISOString()
+            }).then(() => {
+                // Clear cart
+                set(ref(db, "carts/" + currentUser.uid), []);
+                cart = [];
+                renderCart();
+                alert("Order placed successfully!\n\nOrder ID: " + orderId + "\nTotal: ₹" + total.toFixed(2));
+            }).catch((error) => {
+                alert("Error placing order: " + error.message);
+            });
+        };
+    </script>
+</body>
+
+</html>

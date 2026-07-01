@@ -1,0 +1,269 @@
+<!--<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Panel</title>
+
+   
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #1e1e2f;
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        h1 {
+            margin-bottom: 30px;
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 5px;
+            border: none;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .addBtn {
+            background: #2ed573;
+            color: white;
+        }
+
+        .updateBtn {
+            background: #ffa502;
+            color: white;
+        }
+
+        .deleteBtn {
+            background: #ff4757;
+            color: white;
+        }
+
+        table {
+            margin: auto;
+            margin-top: 30px;
+            border-collapse: collapse;
+            width: 80%;
+            background: #2f2f44;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid #444;
+        }
+
+        th {
+            background: #3a3a5a;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Admin Panel - User Management</h1>
+
+   
+    <input type="text" id="name" placeholder="Enter Name">
+    <input type="email" id="email" placeholder="Enter Email">
+    <button class="addBtn" onclick="addUser()">Add User</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+    </table>
+
+    <script>
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEr8eCSWrt1vQKGrxfpQSRegmQ1YB3oOU",
+            authDomain: "cakeiz-734d5.firebaseapp.com",
+            databaseURL: "https://cakeiz-734d5-default-rtdb.firebaseio.com",
+            projectId: "cakeiz-734d5",
+            storageBucket: "cakeiz-734d5.appspot.com",
+            messagingSenderId: "1049313950098",
+            appId: "1:1049313950098:web:71ac4c4c6c8013f4c3a94b"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // READ USERS
+        function loadUsers() {
+            firebase.database().ref("users").on("value", function (snapshot) {
+                const table = document.getElementById("userTable");
+                table.innerHTML = "";
+
+                snapshot.forEach(function (childSnapshot) {
+                    const key = childSnapshot.key;
+                    const data = childSnapshot.val();
+
+                    table.innerHTML += `
+        <tr>
+          <td>${data.name}</td>
+          <td>${data.email}</td>
+          <td>
+            <button class="updateBtn" onclick="editUser('${key}', '${data.name}', '${data.email}')">Edit</button>
+            <button class="deleteBtn" onclick="deleteUser('${key}')">Delete</button>
+          </td>
+        </tr>
+      `;
+                });
+            });
+        }
+
+        loadUsers();
+
+        // CREATE USER
+        function addUser() {
+            const name = document.getElementById("name").value;
+            const email = document.getElementById("email").value;
+
+            if (name === "" || email === "") {
+                alert("Fill all fields");
+                return;
+            }
+
+            const newUserRef = firebase.database().ref("users").push();
+
+            newUserRef.set({
+                name: name,
+                email: email
+            });
+
+            document.getElementById("name").value = "";
+            document.getElementById("email").value = "";
+        }
+
+        // DELETE USER
+        function deleteUser(key) {
+            firebase.database().ref("users/" + key).remove();
+        }
+
+        // UPDATE USER
+        function editUser(key, oldName, oldEmail) {
+            const newName = prompt("Enter new name:", oldName);
+            const newEmail = prompt("Enter new email:", oldEmail);
+
+            if (newName && newEmail) {
+                firebase.database().ref("users/" + key).update({
+                    name: newName,
+                    email: newEmail
+                });
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>-->
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <h2>🍰 Cake Admin</h2>
+        <div id="adminProfile"></div>
+    </div>
+
+    <div class="wrapper">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <h3>Admin Panel</h3>
+            <ul>
+                <li><a href="admin.html">Dashboard</a></li>
+                <li><a href="user.html">Users</a></li>
+                <li><a href="products.html">Products</a></li>
+                <li><a href="#">Cart</a></li>
+                <li><a href="#">Wishlist</a></li>
+            </ul>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+
+            <h2>Dashboard</h2>
+
+            <div class="cards">
+                <div class="card">
+                    <h3>Total Users</h3>
+                    <p id="totalUsers">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Products</h3>
+                    <p id="totalProducts">0</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module">
+
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSy...",
+            authDomain: "cakeiz-734d5.firebaseapp.com",
+            databaseURL: "https://cakeiz-734d5-default-rtdb.firebaseio.com",
+            projectId: "cakeiz-734d5",
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        // PROFILE
+        onValue(ref(db, "users/" + auth.currentUser?.uid), snap => {
+            if (snap.exists()) {
+                document.getElementById("adminProfile").innerText =
+                    snap.val().name + " (" + snap.val().email + ")";
+            }
+        });
+
+        // USERS COUNT
+        onValue(ref(db, "users"), snap => {
+            document.getElementById("totalUsers").innerText = snap.size;
+        });
+
+        // PRODUCTS COUNT
+        onValue(ref(db, "products"), snap => {
+            document.getElementById("totalProducts").innerText = snap.size;
+        });
+
+    </script>
+
+</body>
+
+</html>
